@@ -41,3 +41,8 @@ archive.zip
 
 # Local planning/design notes (kept locally, not pushed to GitHub)
 docs/superpowers/
+
+# [DE] Ground-truth pristine synthetic data & row-level corruption log
+# (Phase 2 blind-cleaning benchmark only; reproducible via MASTER_SEED=42)
+data/synthetic/pristine/
+data/synthetic/logs/corruption_log.csv

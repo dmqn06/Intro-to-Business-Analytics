@@ -1,0 +1,70 @@
+{
+  "schema_version": "v1.0-raw",
+  "generated_at_utc": "2026-12-14T14:17:02Z",
+  "random_seed": 42,
+  "elapsed_seconds": 13.07,
+  "kaggle_base": {
+    "path": "data/raw/Bank Customer Churn Prediction.csv",
+    "sha256": "90f6625c31bdfcb0cde3b94c4f3004e43795e382921d0a5be67c4bd490b38818",
+    "rows": 10000,
+    "columns": 12
+  },
+  "pristine_tables": {
+    "customer_metadata": {
+      "rows": 10000,
+      "device_os_counts": {
+        "Android": 4603,
+        "iOS": 3796,
+        "Web Only": 1601
+      },
+      "account_open_date_min": "2015-01-01",
+      "account_open_date_max": "2025-11-29"
+    },
+    "transactions": {
+      "rows": 494307,
+      "type_counts": {
+        "purchase": 183314,
+        "transfer": 105730,
+        "bill_payment": 99602,
+        "atm_withdrawal": 59874,
+        "deposit": 40127,
+        "refund": 5660
+      },
+      "channel_counts": {
+        "Mobile App": 222825,
+        "Internet Banking": 132097,
+        "ATM": 76654,
+        "Branch": 62731
+      },
+      "refund_rows": 5660,
+      "timestamp_min": "2025-01-01 00:00:59",
+      "timestamp_max": "2025-12-31 23:15:27"
+    },
+    "monthly_app_usage": {
+      "rows": 117955,
+      "zero_login_rows": 30746,
+      "structural_null_session_rows": 30746
+    },
+    "support_tickets": {
+      "rows": 6415,
+      "status_counts": {
+        "Resolved": 5457,
+        "Escalated": 700,
+        "Open": 258
+      },
+      "category_counts": {
+        "App Technical Issue": 1266,
+        "Transfer Delay": 1155,
+        "Card & Payment": 1133,
+        "Account Access": 1048,
+        "Fee Dispute": 1035,
+        "General Inquiry": 778
+      },
+      "structural_null_hours_rows": 258
+    }
+  },
+  "drift_cohort_summary": {
+    "churn_with_drift_count": 1242,
+    "non_churn_false_alarm_count": 1426
+  }
+}

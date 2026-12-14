@@ -16,3 +16,7 @@ jupyter>=1.1
 ipykernel>=6.29
 
 # --- Thư viện bổ sung theo từng nhánh (các thành viên tự thêm bên dưới) ---
+# [DE — de/data-pipeline]
+scipy==1.18.1
+openpyxl==3.1.5
+pyyaml==6.0.4

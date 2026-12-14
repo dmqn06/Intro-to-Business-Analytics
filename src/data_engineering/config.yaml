@@ -1,0 +1,128 @@
+schema_version: "v1.0-raw"
+random_seed: 42
+diagnostic_seeds: [42, 123, 2026]
+
+temporal:
+  observation_start: "2025-01-01"
+  observation_end: "2025-12-31"
+  as_of_timestamp: "2025-12-31 23:59:59"
+  tenure_zero_open_max: "2025-11-30"
+  hypothetical_prediction_horizon: "Q1 2026 (2026-01-01 to 2026-03-31)"
+  synthetic_currency: "EUR"
+
+paths:
+  kaggle_raw_csv: "data/raw/Bank Customer Churn Prediction.csv"
+  synthetic_pristine_dir: "data/synthetic/pristine"
+  synthetic_raw_dir: "data/synthetic/raw"
+  synthetic_quarantine_dir: "data/synthetic/quarantine"
+  synthetic_logs_dir: "data/synthetic/logs"
+  processed_dir: "data/processed"
+  docs_dir: "docs"
+
+files:
+  pristine:
+    customer_metadata: "customer_metadata_pristine.csv"
+    transactions: "transactions_pristine.parquet"
+    monthly_app_usage: "monthly_app_usage_pristine.parquet"
+    support_tickets: "support_tickets_pristine.csv"
+  raw:
+    customer_metadata: "customer_metadata_raw.csv"
+    transactions: "transactions_raw.parquet"
+    monthly_app_usage: "monthly_app_usage_raw.parquet"
+    support_tickets: "support_tickets_raw.csv"
+  logs:
+    generation: "generation_log.json"
+    corruption: "corruption_log.csv"
+    cleaning: "cleaning_log.json"
+    validation: "validation_report.json"
+
+enums:
+  device_os:
+    - "iOS"
+    - "Android"
+    - "Web Only"
+  transaction_types:
+    - "purchase"
+    - "transfer"
+    - "bill_payment"
+    - "atm_withdrawal"
+    - "deposit"
+    - "refund"
+  transaction_channels:
+    - "Mobile App"
+    - "Internet Banking"
+    - "ATM"
+    - "Branch"
+  issue_categories:
+    - "App Technical Issue"
+    - "Card & Payment"
+    - "Fee Dispute"
+    - "Transfer Delay"
+    - "Account Access"
+    - "General Inquiry"
+  resolution_statuses:
+    - "Resolved"
+    - "Escalated"
+    - "Open"
+  cleaning_fallbacks:
+    transaction_channel: "Unknown"
+    issue_category: "Unspecified"
+    device_os: "Unknown"
+
+regions_by_country:
+  France:
+    names:
+      - "Ile-de-France"
+      - "Auvergne-Rhone-Alpes"
+      - "Nouvelle-Aquitaine"
+      - "Occitanie"
+      - "Provence-Alpes-Cote d'Azur"
+    weights: [0.34, 0.21, 0.16, 0.15, 0.14]
+  Germany:
+    names:
+      - "North Rhine-Westphalia"
+      - "Bavaria"
+      - "Baden-Wuerttemberg"
+      - "Hesse"
+      - "Berlin"
+    weights: [0.31, 0.24, 0.20, 0.14, 0.11]
+  Spain:
+    names:
+      - "Madrid"
+      - "Catalonia"
+      - "Andalusia"
+      - "Valencia"
+      - "Basque Country"
+    weights: [0.27, 0.25, 0.22, 0.16, 0.10]
+
+generation:
+  # European retail banking monthly seasonality multipliers (Jan -> Dec)
+  monthly_seasonality: [0.95, 0.92, 0.98, 0.99, 1.01, 1.03, 1.06, 1.05, 0.99, 1.01, 1.08, 1.14]
+  # Probabilistic churn-conditioned drift (non-deterministic, overlapping)
+  churn_disengagement_prob: 0.60
+  non_churn_false_alarm_prob: 0.18
+  late_months: [9, 10, 11, 12]
+  refund_base_probability: 0.030
+  max_transaction_amount_eur: 50000.0
+  min_transaction_amount_eur: 0.50
+
+corruption_incidents:
+  gateway_outage_windows:
+    - start: "2025-05-14 08:00:00"
+      end: "2025-05-15 20:00:00"
+      label: "may_2025_gateway_timeout"
+    - start: "2025-10-22 10:00:00"
+      end: "2025-10-22 22:00:00"
+      label: "oct_2025_batch_rerun"
+  android_sdk_bug_month: "2025-07"
+  partner_channel_outage_dates:
+    - "2025-03-18"
+    - "2025-03-19"
+    - "2025-08-11"
+    - "2025-11-04"
+  sign_flip_batch_dates:
+    - "2025-04-07"
+    - "2025-09-15"
+  clock_skew_batch_dates:
+    - "2025-06-02"
+    - "2025-12-30"
