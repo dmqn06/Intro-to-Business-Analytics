@@ -1,0 +1,174 @@
+{
+  "model_version": "1.0.0",
+  "stage": "template",
+  "python_version": "3.12",
+  "integration_mode": "independent",
+  "artifacts": {
+    "churn_model_path": "churn_pipeline.joblib",
+    "segmentation_model_path": "segmentation_pipeline.joblib",
+    "reference_data_path": "reference_data.parquet",
+    "sample_customers_path": "sample_customers.csv"
+  },
+  "features": [
+    {
+      "name": "credit_score",
+      "label": "Credit Score",
+      "dtype": "int",
+      "role": "base",
+      "required": true,
+      "min": 350,
+      "max": 850,
+      "default": 650,
+      "used_by": ["churn", "segmentation"]
+    },
+    {
+      "name": "country",
+      "label": "Country",
+      "dtype": "category",
+      "role": "base",
+      "required": true,
+      "choices": ["France", "Germany", "Spain"],
+      "default": "France",
+      "used_by": ["churn"]
+    },
+    {
+      "name": "gender",
+      "label": "Gender",
+      "dtype": "category",
+      "role": "base",
+      "required": true,
+      "choices": ["Female", "Male"],
+      "default": "Female",
+      "used_by": ["churn"]
+    },
+    {
+      "name": "age",
+      "label": "Age",
+      "dtype": "int",
+      "role": "base",
+      "required": true,
+      "min": 18,
+      "max": 92,
+      "default": 38,
+      "used_by": ["churn", "segmentation"]
+    },
+    {
+      "name": "tenure",
+      "label": "Tenure (Years)",
+      "dtype": "int",
+      "role": "base",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "default": 5,
+      "used_by": ["churn", "segmentation"]
+    },
+    {
+      "name": "balance",
+      "label": "Account Balance",
+      "dtype": "float",
+      "role": "base",
+      "required": true,
+      "min": 0.0,
+      "max": 250898.09,
+      "default": 75000.0,
+      "used_by": ["churn", "segmentation"]
+    },
+    {
+      "name": "products_number",
+      "label": "Number of Products",
+      "dtype": "int",
+      "role": "base",
+      "required": true,
+      "min": 1,
+      "max": 4,
+      "default": 1,
+      "used_by": ["churn", "segmentation"]
+    },
+    {
+      "name": "credit_card",
+      "label": "Has Credit Card",
+      "dtype": "int",
+      "role": "base",
+      "required": true,
+      "choices": [0, 1],
+      "default": 1,
+      "used_by": ["churn"]
+    },
+    {
+      "name": "active_member",
+      "label": "Active Member",
+      "dtype": "int",
+      "role": "base",
+      "required": true,
+      "choices": [0, 1],
+      "default": 1,
+      "used_by": ["churn", "segmentation"]
+    },
+    {
+      "name": "estimated_salary",
+      "label": "Estimated Salary",
+      "dtype": "float",
+      "role": "base",
+      "required": true,
+      "min": 11.58,
+      "max": 199992.48,
+      "default": 100000.0,
+      "used_by": ["churn", "segmentation"]
+    },
+    {
+      "name": "example_monthly_tx_count_replace_me",
+      "label": "Example Synthetic Feature (Replace With Real Columns)",
+      "dtype": "int",
+      "role": "synthetic",
+      "required": false,
+      "min": 0,
+      "max": 200,
+      "default": 15,
+      "used_by": ["churn", "segmentation"]
+    }
+  ],
+  "churn_config": {
+    "target_column": "churn",
+    "decision_threshold": 0.5,
+    "risk_tiers": [
+      {
+        "name": "Low",
+        "max_prob": 0.35
+      },
+      {
+        "name": "Medium",
+        "max_prob": 0.65
+      },
+      {
+        "name": "High",
+        "max_prob": 1.0
+      }
+    ],
+    "baseline_metrics": {
+      "roc_auc": null,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    }
+  },
+  "segments": {
+    "0": {
+      "persona_name": "Replace With Persona Name 0",
+      "description": "Short behavioral summary of cluster 0.",
+      "recommended_action": "Recommended retention action for bank staff."
+    },
+    "1": {
+      "persona_name": "Replace With Persona Name 1",
+      "description": "Short behavioral summary of cluster 1.",
+      "recommended_action": "Recommended retention action for bank staff."
+    }
+  },
+  "monitoring_thresholds": {
+    "min_samples": 30,
+    "data_drift_share_warning": 0.25,
+    "data_drift_share_retrain": 0.4,
+    "roc_auc_drop_retrain": 0.05,
+    "f1_drop_retrain": 0.07
+  }
+}
