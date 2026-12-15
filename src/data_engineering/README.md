@@ -1,13 +1,30 @@
 # Data Engineering (`src/data_engineering/`)
 
-- **Phụ trách:** Data Engineer (Module 1 & Module 3)
-- **Nhánh Git:** `de/data-pipeline`
-- **Thư mục liên quan:** `data/raw/`, `data/synthetic/`, `data/processed/`, `notebooks/01_data_engineering/`, `docs/data_dictionary.md`
+- **Owner:** Data Engineer (Module 1 & Module 3)
+- **Git Branch:** `de/data-pipeline`
+- **Python Environment:** Python 3.12 (`.venv`, see root `requirements.txt`)
+- **Fixed Seed:** `42` (`src/data_engineering/config.yaml`)
 
-## Đầu ra cần bàn giao (Checkpoint Module 1–3)
-1. Script sinh dữ liệu giao dịch/hành vi tổng hợp (Python + `faker` + business logic) xuất ra `data/synthetic/`.
-2. Script làm sạch & gộp dữ liệu (xử lý missing, duplicate, outlier, chuẩn hóa category) xuất ra `data/processed/`.
-3. Hoàn thiện Data Dictionary tại `docs/data_dictionary.md` (hoặc `.xlsx`) đủ 5 cột yêu cầu của đề bài.
-4. Ghi nhận so sánh trước/sau khi làm sạch (before/after cleaning summary).
+## Two-Phase Execution
 
-Xem chi tiết hợp đồng bàn giao tại [docs/TEAM_CONTRACT.md](../../docs/TEAM_CONTRACT.md).
+### Phase 1 — Raw Data Generation, Validation & Handoff 1 (Current)
+Generates pristine 12-month synthetic tables (`data/synthetic/pristine/`, gitignored), applies mechanism-driven raw banking ETL incidents (`data/synthetic/raw/`), runs schema/integrity/temporal and multi-seed anti-leakage diagnostics (`data/synthetic/logs/validation_report.json`), and builds synchronized English Data Dictionary deliverables (`docs/data_dictionary.md` and `docs/data_dictionary.xlsx`).
+
+```bash
+# Run full Phase 1 pipeline (pristine -> raw -> validation)
+python -m src.data_engineering.run_pipeline --phase 1
+
+# Rebuild synchronized Markdown + Excel Data Dictionary
+python -m src.data_engineering.build_data_dictionary
+```
+
+**Phase 1 Handoff 1 Deliverables (for Data Analyst — Module 2 EDA):**
+- `data/raw/Bank Customer Churn Prediction.csv` (untouched Kaggle base)
+- `data/synthetic/raw/` (`customer_metadata_raw.csv`, `transactions_raw.parquet`, `monthly_app_usage_raw.parquet`, `support_tickets_raw.csv`)
+- `docs/data_contract.md` (`v1.0-raw`)
+- `docs/data_dictionary.md` and `docs/data_dictionary.xlsx`
+- `docs/data_quality_known_issues.md` (system-level QA overview; row-level `corruption_log.csv` is intentionally withheld for Phase 2 evaluation)
+- `notebooks/01_data_engineering/01_kaggle_base_audit.ipynb`
+
+### Phase 2 — Blind Cleaning, Comprehensive Validation & Evaluation (Post-EDA)
+Staged intentionally after receiving Module 2 EDA feedback from the Data Analyst and ML Engineers. Will implement `clean_data.py`, `evaluate_cleaning.py`, `data/processed/` (5 normalized tables + `bank_churn_clean.parquet`), and `docs/cleaning_report.md`.

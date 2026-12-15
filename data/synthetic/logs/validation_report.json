@@ -1,0 +1,301 @@
+{
+  "schema_version": "v1.0-raw",
+  "validated_at_utc": "2026-12-14T14:17:40Z",
+  "phase": 1,
+  "overall_passed": true,
+  "kaggle_base_audit": {
+    "path": "data/raw/Bank Customer Churn Prediction.csv",
+    "sha256": "90f6625c31bdfcb0cde3b94c4f3004e43795e382921d0a5be67c4bd490b38818",
+    "rows": 10000,
+    "columns": 12,
+    "missing_values_total": 0,
+    "duplicate_rows": 0,
+    "negative_balance_count": 0,
+    "zero_balance_count": 3617,
+    "age_min": 18,
+    "age_max": 92,
+    "estimated_salary_below_100_count": 4,
+    "tenure_zero_count": 413,
+    "churn_rate": 0.2037
+  },
+  "pristine_hard_invariants": {
+    "passed": true,
+    "total_violations": 0,
+    "checks": {
+      "pk_customer_metadata_unique_1to1": {
+        "violations": 0
+      },
+      "pk_transactions_unique": {
+        "violations": 0
+      },
+      "pk_monthly_app_usage_unique": {
+        "violations": 0
+      },
+      "pk_support_tickets_unique": {
+        "violations": 0
+      },
+      "fk_transactions_customer_id": {
+        "violations": 0
+      },
+      "fk_app_usage_customer_id": {
+        "violations": 0
+      },
+      "fk_tickets_customer_id": {
+        "violations": 0
+      },
+      "account_open_date_matches_tenure": {
+        "violations": 0
+      },
+      "branch_region_matches_country": {
+        "violations": 0
+      },
+      "enum_device_os": {
+        "violations": 0
+      },
+      "enum_transaction_type": {
+        "violations": 0
+      },
+      "enum_transaction_channel": {
+        "violations": 0
+      },
+      "enum_issue_category": {
+        "violations": 0
+      },
+      "enum_resolution_status": {
+        "violations": 0
+      },
+      "temporal_transactions_bounds": {
+        "violations": 0
+      },
+      "temporal_tickets_bounds": {
+        "violations": 0
+      },
+      "eligible_month_panel_completeness": {
+        "violations": 0,
+        "expected_rows": 117955,
+        "actual_rows": 117955
+      },
+      "web_only_business_rules": {
+        "violations": 0
+      },
+      "atm_withdrawal_strictly_atm_channel": {
+        "violations": 0
+      },
+      "transaction_amount_sign_and_null_rules": {
+        "violations": 0
+      },
+      "refund_referential_temporal_and_cap_integrity": {
+        "violations": 0,
+        "refund_count": 5660
+      },
+      "counts_and_structural_nulls": {
+        "violations": 0
+      }
+    }
+  },
+  "raw_layer_checks": {
+    "passed": true,
+    "forbidden_simulation_columns_found": {},
+    "raw_anomaly_smoke_counts": {
+      "transactions_exact_dup_ids": 606,
+      "transactions_missing_channel": 1238,
+      "transactions_non_canonical_channel": 7197,
+      "transactions_invalid_non_refund_amount": 350,
+      "transactions_post_cutoff_timestamps": 120,
+      "app_usage_missing_login_count": 816,
+      "app_usage_negative_login_count": 85,
+      "tickets_missing_issue_category": 165,
+      "tickets_negative_resolution_hours": 35
+    },
+    "file_sizes_mb": {
+      "customer_metadata_raw.csv": 0.4,
+      "transactions_raw.parquet": 9.38,
+      "monthly_app_usage_raw.parquet": 0.38,
+      "support_tickets_raw.csv": 0.37
+    }
+  },
+  "anti_leakage_diagnostics": {
+    "note": "Diagnostic output only (no mandatory AUC target thresholds). Synthetic behavior is backward-conditioned on the static Kaggle churn label; Q1 2026 is a hypothetical prediction horizon, not verified future churn ground truth.",
+    "feature_level_diagnostics": [
+      {
+        "feature": "tx_count_12m",
+        "mean_non_churn": 51.062,
+        "mean_churn": 40.273,
+        "ks_statistic": 0.1611,
+        "ks_pvalue": 3.317e-37,
+        "mutual_info": 0.0191,
+        "depth1_stump_auc": 0.5732
+      },
+      {
+        "feature": "tx_count_q4",
+        "mean_non_churn": 13.348,
+        "mean_churn": 9.207,
+        "ks_statistic": 0.1914,
+        "ks_pvalue": 1.775e-52,
+        "mutual_info": 0.0174,
+        "depth1_stump_auc": 0.59
+      },
+      {
+        "feature": "tx_q4_ratio",
+        "mean_non_churn": 0.258,
+        "mean_churn": 0.223,
+        "ks_statistic": 0.1469,
+        "ks_pvalue": 5.447e-31,
+        "mutual_info": 0.0167,
+        "depth1_stump_auc": 0.5655
+      },
+      {
+        "feature": "recency_days",
+        "mean_non_churn": 18.221,
+        "mean_churn": 27.209,
+        "ks_statistic": 0.1425,
+        "ks_pvalue": 3.534e-29,
+        "mutual_info": 0.008,
+        "depth1_stump_auc": 0.5624
+      },
+      {
+        "feature": "mobile_tx_share",
+        "mean_non_churn": 0.461,
+        "mean_churn": 0.381,
+        "ks_statistic": 0.1492,
+        "ks_pvalue": 5.588e-32,
+        "mutual_info": 0.0157,
+        "depth1_stump_auc": 0.5672
+      },
+      {
+        "feature": "gross_purchase_amount",
+        "mean_non_churn": 1281.35,
+        "mean_churn": 947.376,
+        "ks_statistic": 0.1541,
+        "ks_pvalue": 4.648e-34,
+        "mutual_info": 0.0198,
+        "depth1_stump_auc": 0.5716
+      },
+      {
+        "feature": "total_refund_amount",
+        "mean_non_churn": -35.921,
+        "mean_churn": -27.268,
+        "ks_statistic": 0.0905,
+        "ks_pvalue": 5.101e-12,
+        "mutual_info": 0.0055,
+        "depth1_stump_auc": 0.5404
+      },
+      {
+        "feature": "net_spending",
+        "mean_non_churn": 1245.429,
+        "mean_churn": 920.109,
+        "ks_statistic": 0.1537,
+        "ks_pvalue": 6.876e-34,
+        "mutual_info": 0.0117,
+        "depth1_stump_auc": 0.5722
+      },
+      {
+        "feature": "total_deposit_inflow",
+        "mean_non_churn": 2606.06,
+        "mean_churn": 2475.3,
+        "ks_statistic": 0.0194,
+        "ks_pvalue": 0.5689,
+        "mutual_info": 0.0022,
+        "depth1_stump_auc": 0.4968
+      },
+      {
+        "feature": "app_logins_12m",
+        "mean_non_churn": 88.7,
+        "mean_churn": 65.332,
+        "ks_statistic": 0.1692,
+        "ks_pvalue": 4.966e-41,
+        "mutual_info": 0.0051,
+        "depth1_stump_auc": 0.58
+      },
+      {
+        "feature": "app_logins_q4",
+        "mean_non_churn": 22.432,
+        "mean_churn": 14.464,
+        "ks_statistic": 0.1952,
+        "ks_pvalue": 1.47e-54,
+        "mutual_info": 0.0191,
+        "depth1_stump_auc": 0.596
+      },
+      {
+        "feature": "login_q4_ratio",
+        "mean_non_churn": 0.216,
+        "mean_churn": 0.183,
+        "ks_statistic": 0.1594,
+        "ks_pvalue": 1.97e-36,
+        "mutual_info": 0.0208,
+        "depth1_stump_auc": 0.5754
+      },
+      {
+        "feature": "failed_logins_12m",
+        "mean_non_churn": 2.892,
+        "mean_churn": 2.899,
+        "ks_statistic": 0.0133,
+        "ks_pvalue": 0.933,
+        "mutual_info": 0.0003,
+        "depth1_stump_auc": 0.4905
+      },
+      {
+        "feature": "ticket_count_12m",
+        "mean_non_churn": 0.622,
+        "mean_churn": 0.719,
+        "ks_statistic": 0.0488,
+        "ks_pvalue": 0.000849,
+        "mutual_info": 0.0078,
+        "depth1_stump_auc": 0.5146
+      }
+    ],
+    "multi_seed_baselines": {
+      "kaggle_only": {
+        "seeds": [
+          42,
+          123,
+          2026
+        ],
+        "logistic_regression": {
+          "roc_auc_mean": 0.7658,
+          "roc_auc_std": 0.0001,
+          "f1_mean": 0.3136
+        },
+        "decision_tree_depth4": {
+          "roc_auc_mean": 0.8177,
+          "roc_auc_std": 0.0005,
+          "f1_mean": 0.4899
+        }
+      },
+      "synthetic_only": {
+        "seeds": [
+          42,
+          123,
+          2026
+        ],
+        "logistic_regression": {
+          "roc_auc_mean": 0.6605,
+          "roc_auc_std": 0.0004,
+          "f1_mean": 0.0148
+        },
+        "decision_tree_depth4": {
+          "roc_auc_mean": 0.6347,
+          "roc_auc_std": 0.0023,
+          "f1_mean": 0.0064
+        }
+      },
+      "combined": {
+        "seeds": [
+          42,
+          123,
+          2026
+        ],
+        "logistic_regression": {
+          "roc_auc_mean": 0.7789,
+          "roc_auc_std": 0.0004,
+          "f1_mean": 0.3538
+        },
+        "decision_tree_depth4": {
+          "roc_auc_mean": 0.8188,
+          "roc_auc_std": 0.0012,
+          "f1_mean": 0.4886
+        }
+      }
+    }
+  }
+}
