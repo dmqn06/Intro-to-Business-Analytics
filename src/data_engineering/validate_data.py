@@ -486,6 +486,241 @@ def run_phase1_validation(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
     return report
 
 
+def _check_processed_hard_invariants(
+    customers: pd.DataFrame,
+    meta: pd.DataFrame,
+    tx: pd.DataFrame,
+    app: pd.DataFrame,
+    tkt: pd.DataFrame,
+    view: pd.DataFrame,
+    cfg: dict[str, Any],
+) -> dict[str, Any]:
+    """Run comprehensive Phase 2 hard-invariant validation across all 5 processed tables + customer view."""
+    checks: dict[str, dict[str, Any]] = {}
+    as_of_ts = pd.Timestamp(cfg["temporal"]["as_of_timestamp"])
+    obs_start = pd.Timestamp(cfg["temporal"]["observation_start"])
+    obs_end = pd.Timestamp(cfg["temporal"]["observation_end"])
+    obs_year = int(cfg["temporal"]["observation_start"][:4])
+    t0_max = pd.Timestamp(cfg["temporal"]["tenure_zero_open_max"])
+    fb = cfg["enums"]["cleaning_fallbacks"]
+
+    cust_ids = set(customers["customer_id"].to_numpy())
+    meta_dates = pd.to_datetime(meta["account_open_date"])
+
+    # 1. PK & 1-to-1 checks
+    checks["pk_customers_unique"] = {"violations": int(customers["customer_id"].duplicated().sum())}
+    checks["pk_customer_metadata_unique_1to1"] = {
+        "violations": int(meta["customer_id"].duplicated().sum() + len(set(meta["customer_id"]) ^ cust_ids))
+    }
+    checks["pk_transactions_unique"] = {"violations": int(tx["transaction_id"].duplicated().sum())}
+    checks["pk_monthly_app_usage_unique"] = {
+        "violations": int(app.duplicated(subset=["customer_id", "month"]).sum())
+    }
+    checks["pk_support_tickets_unique"] = {"violations": int(tkt["ticket_id"].duplicated().sum())}
+
+    # 2. FK integrity
+    checks["fk_transactions_customer_id"] = {"violations": int((~tx["customer_id"].isin(cust_ids)).sum())}
+    checks["fk_app_usage_customer_id"] = {"violations": int((~app["customer_id"].isin(cust_ids)).sum())}
+    checks["fk_tickets_customer_id"] = {"violations": int((~tkt["customer_id"].isin(cust_ids)).sum())}
+
+    # 3. Allowed values (canonical + documented processed cleaning fallbacks ONLY)
+    allowed_os = set(cfg["enums"]["device_os"]) | {fb["device_os"]}
+    allowed_ch = set(cfg["enums"]["transaction_channels"]) | {fb["transaction_channel"]}
+    allowed_cat = set(cfg["enums"]["issue_categories"]) | {fb["issue_category"]}
+
+    checks["enum_device_os_with_fallback"] = {
+        "violations": int(meta["device_os"].isna().sum() + (~meta["device_os"].isin(allowed_os)).sum())
+    }
+    checks["enum_transaction_type"] = {
+        "violations": int(tx["transaction_type"].isna().sum() + (~tx["transaction_type"].isin(cfg["enums"]["transaction_types"])).sum())
+    }
+    checks["enum_transaction_channel_with_fallback"] = {
+        "violations": int(tx["transaction_channel"].isna().sum() + (~tx["transaction_channel"].isin(allowed_ch)).sum())
+    }
+    checks["enum_issue_category_with_fallback"] = {
+        "violations": int(tkt["issue_category"].isna().sum() + (~tkt["issue_category"].isin(allowed_cat)).sum())
+    }
+    checks["enum_resolution_status"] = {
+        "violations": int(tkt["resolution_status"].isna().sum() + (~tkt["resolution_status"].isin(cfg["enums"]["resolution_statuses"])).sum())
+    }
+    checks["transactions_is_suspected_duplicate_bool"] = {
+        "violations": int(
+            (tx["is_suspected_duplicate"].dtype != np.bool_) + int(tx["is_suspected_duplicate"].isna().sum())
+        )
+    }
+
+    # 4. Exact calendar-year account_open_date & temporal bounds
+    cm = customers[["customer_id", "tenure"]].merge(meta[["customer_id", "account_open_date"]], on="customer_id")
+    cm["open_dt"] = pd.to_datetime(cm["account_open_date"])
+    t0 = cm["tenure"] == 0
+    bad_t0 = ((cm.loc[t0, "open_dt"] < obs_start) | (cm.loc[t0, "open_dt"] > t0_max)).sum()
+    tpos = cm.loc[~t0]
+    bad_tpos = (tpos["open_dt"].dt.year != (obs_year - tpos["tenure"])).sum()
+    checks["account_open_date_matches_tenure"] = {"violations": int(bad_t0 + bad_tpos)}
+
+    open_map = pd.Series(meta_dates.to_numpy(), index=meta["customer_id"].to_numpy())
+    tx_lower = tx["customer_id"].map(open_map).clip(lower=obs_start)
+    checks["temporal_transactions_bounds"] = {
+        "violations": int(((tx["transaction_timestamp"] > as_of_ts) | (tx["transaction_timestamp"] < tx_lower)).sum())
+    }
+    tkt_dt = pd.to_datetime(tkt["ticket_date"])
+    tkt_lower = tkt["customer_id"].map(open_map).clip(lower=obs_start)
+    checks["temporal_tickets_bounds"] = {
+        "violations": int(((tkt_dt > obs_end) | (tkt_dt < tkt_lower)).sum())
+    }
+
+    # 5. Eligible-month panel completeness & Web Only + ATM deterministic rules
+    expected_panel_rows = int(np.where(meta_dates.dt.year == obs_year, 13 - meta_dates.dt.month, 12).sum())
+    checks["eligible_month_panel_completeness"] = {
+        "violations": int(abs(len(app) - expected_panel_rows)),
+        "expected_rows": expected_panel_rows,
+        "actual_rows": int(len(app)),
+    }
+
+    web_only_cids = set(meta.loc[meta["device_os"] == "Web Only", "customer_id"].to_numpy())
+    bad_web_tx = ((tx["customer_id"].isin(web_only_cids)) & (tx["transaction_channel"] == "Mobile App")).sum()
+    web_app = app.loc[app["customer_id"].isin(web_only_cids)]
+    bad_web_app = (
+        (web_app["app_login_count"] != 0)
+        | (web_app["failed_login_count"] != 0)
+        | (web_app["avg_session_duration_sec"].notna())
+    ).sum()
+    checks["web_only_business_rules"] = {"violations": int(bad_web_tx + bad_web_app)}
+
+    bad_atm = ((tx["transaction_type"] == "atm_withdrawal") & (tx["transaction_channel"] != "ATM")).sum()
+    checks["atm_withdrawal_strictly_atm_channel"] = {"violations": int(bad_atm)}
+
+    # 6. Sign rules & 0-orphan refund referential/temporal/cap integrity
+    is_ref = tx["transaction_type"] == "refund"
+    bad_non_ref_amt = (tx.loc[~is_ref, "transaction_amount"] <= 0.0).sum()
+    bad_ref_amt = (tx.loc[is_ref, "transaction_amount"] >= 0.0).sum()
+    bad_non_ref_rel = tx.loc[~is_ref, "related_transaction_id"].notna().sum()
+    bad_ref_rel_null = tx.loc[is_ref, "related_transaction_id"].isna().sum()
+    checks["transaction_amount_sign_and_null_rules"] = {
+        "violations": int(bad_non_ref_amt + bad_ref_amt + bad_non_ref_rel + bad_ref_rel_null)
+    }
+
+    parents = tx.loc[
+        tx["transaction_type"] == "purchase",
+        ["transaction_id", "customer_id", "transaction_timestamp", "transaction_amount"],
+    ].rename(
+        columns={
+            "transaction_id": "related_transaction_id",
+            "customer_id": "parent_customer_id",
+            "transaction_timestamp": "parent_ts",
+            "transaction_amount": "parent_amount",
+        }
+    )
+    refs = tx.loc[is_ref].merge(parents, on="related_transaction_id", how="left")
+    orphan_ref = refs["parent_customer_id"].isna().sum()
+    wrong_cust_ref = (refs["customer_id"] != refs["parent_customer_id"]).sum()
+    bad_ref_ts = (refs["transaction_timestamp"] <= refs["parent_ts"]).sum()
+    cum_ref = refs.groupby("related_transaction_id", as_index=False).agg(
+        total_ref_abs=("transaction_amount", lambda s: float(np.abs(s).sum())),
+        parent_amount=("parent_amount", "first"),
+    )
+    exceed_cap = (cum_ref["total_ref_abs"] > cum_ref["parent_amount"] + 1e-6).sum()
+    checks["refund_zero_orphan_temporal_and_cap_integrity"] = {
+        "violations": int(orphan_ref + wrong_cust_ref + bad_ref_ts + exceed_cap),
+        "refund_count": int(len(refs)),
+    }
+
+    # 7. Integer non-negative counts & structural nulls
+    bad_dtypes = int(app["app_login_count"].dtype != np.int64) + int(app["failed_login_count"].dtype != np.int64)
+    bad_counts = (
+        (app["app_login_count"] < 0)
+        | (app["failed_login_count"] < 0)
+        | app["app_login_count"].isna()
+        | app["failed_login_count"].isna()
+    ).sum()
+    bad_app_nulls = (
+        ((app["app_login_count"] == 0) & app["avg_session_duration_sec"].notna())
+        | ((app["app_login_count"] > 0) & app["avg_session_duration_sec"].isna())
+    ).sum()
+    bad_tkt_nulls = (
+        ((tkt["resolution_status"] == "Open") & tkt["resolution_hours"].notna())
+        | ((tkt["resolution_status"] != "Open") & tkt["resolution_hours"].isna())
+        | (tkt["resolution_hours"].fillna(1.0) <= 0.0)
+    ).sum()
+    checks["counts_int64_and_structural_nulls"] = {
+        "violations": int(bad_dtypes + bad_counts + bad_app_nulls + bad_tkt_nulls)
+    }
+
+    # 8. Customer-level clean view (bank_churn_clean) contract checks
+    non_snake = [c for c in view.columns if c != c.lower() or " " in c]
+    non_struct_cols = [c for c in view.columns if c not in ("avg_session_duration_sec_mean", "avg_resolution_hours")]
+    view_nulls = int(view[non_struct_cols].isna().sum().sum())
+    bad_net_spend = int(
+        (np.abs((view["gross_purchase_amount"] + view["total_refund_amount"]) - view["net_spending"]) > 0.02).sum()
+    )
+    bad_signs_view = int(
+        (view["gross_purchase_amount"] < 0).sum()
+        + (view["total_refund_amount"] > 0).sum()
+        + (view["net_spending"] < -0.01).sum()
+        + (view["total_deposit_inflow"] < 0).sum()
+    )
+    checks["bank_churn_clean_view_contract"] = {
+        "violations": int(
+            abs(len(view) - len(customers))
+            + view["customer_id"].duplicated().sum()
+            + len(set(view["customer_id"]) ^ cust_ids)
+            + len(non_snake)
+            + view_nulls
+            + bad_net_spend
+            + bad_signs_view
+        ),
+        "rows": int(len(view)),
+        "columns": int(view.shape[1]),
+    }
+
+    total_violations = sum(v["violations"] for v in checks.values())
+    return {
+        "passed": total_violations == 0,
+        "total_violations": int(total_violations),
+        "checks": checks,
+    }
+
+
+def run_phase2_validation(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Run comprehensive Phase 2 validation on all processed outputs + anti-leakage diagnostics."""
+    cfg = cfg or load_config()
+    rp = cfg["resolved_paths"]
+    proc_dir = rp["processed_dir"]
+
+    customers = pd.read_parquet(proc_dir / "customers.parquet")
+    meta = pd.read_parquet(proc_dir / "customer_metadata.parquet")
+    tx = pd.read_parquet(proc_dir / "transactions.parquet")
+    app = pd.read_parquet(proc_dir / "monthly_app_usage.parquet")
+    tkt = pd.read_parquet(proc_dir / "support_tickets.parquet")
+    view = pd.read_parquet(proc_dir / "bank_churn_clean.parquet")
+
+    invariants = _check_processed_hard_invariants(customers, meta, tx, app, tkt, view, cfg)
+
+    # Anti-leakage diagnostic check on processed tables (using clean default: is_suspected_duplicate == False)
+    tx_non_dup = tx.loc[~tx["is_suspected_duplicate"]]
+    diag_df = _build_diagnostic_features(customers, meta, tx_non_dup, app, tkt, cfg)
+    diagnostics = _run_anti_leakage_diagnostics(diag_df, cfg)
+
+    report = {
+        "schema_version": "v1.0-clean",
+        "validated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "phase": 2,
+        "overall_passed": bool(invariants["passed"]),
+        "kaggle_raw_sha256_verified": sha256_file(rp["kaggle_raw_csv"]),
+        "processed_hard_invariants": invariants,
+        "anti_leakage_diagnostics_processed": diagnostics,
+    }
+
+    out_path = rp["synthetic_logs_dir"] / cfg["files"]["logs"]["validation"]
+    with out_path.open("w", encoding="utf-8") as f:
+        json.dump(report, f, indent=2)
+
+    if not report["overall_passed"]:
+        raise RuntimeError(f"Phase 2 validation failed! See {out_path}")
+
+    return report
+
+
 if __name__ == "__main__":
     res = run_phase1_validation()
     print(json.dumps({"overall_passed": res["overall_passed"], "total_violations": res["pristine_hard_invariants"]["total_violations"]}, indent=2))

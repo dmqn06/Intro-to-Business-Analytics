@@ -12,10 +12,12 @@ import json
 import sys
 
 from src.data_engineering.build_data_dictionary import run_build_data_dictionary
+from src.data_engineering.clean_data import run_blind_cleaning
 from src.data_engineering.config_loader import load_config
+from src.data_engineering.evaluate_cleaning import run_evaluate_cleaning
 from src.data_engineering.generate_data import run_generate_pristine
 from src.data_engineering.simulate_corruption import run_simulate_corruption
-from src.data_engineering.validate_data import run_phase1_validation
+from src.data_engineering.validate_data import run_phase1_validation, run_phase2_validation
 
 
 def run_phase_1() -> None:
@@ -52,6 +54,43 @@ def run_phase_1() -> None:
     print("\nRaw file sizes (MB):", val_report["raw_layer_checks"]["file_sizes_mb"])
 
 
+def run_phase_2() -> None:
+    cfg = load_config()
+    print("[Phase 2 / Step 1] Running strictly blind cleaning pipeline (data/raw + data/synthetic/raw -> data/processed)...")
+    clean_log = run_blind_cleaning(cfg)
+    print(
+        f"  -> Cleaned in {clean_log['elapsed_seconds']}s: "
+        f"transactions={clean_log['tables']['transactions']['rows_after']:,} "
+        f"(flagged near-dups={clean_log['tables']['transactions']['ambiguous_near_duplicates_flagged_and_retained']:,}), "
+        f"app_usage={clean_log['tables']['monthly_app_usage']['rows_after']:,}, "
+        f"tickets={clean_log['tables']['support_tickets']['rows_after']:,}, "
+        f"bank_churn_clean={clean_log['tables']['bank_churn_clean']['rows']:,}x{clean_log['tables']['bank_churn_clean']['columns']}"
+    )
+
+    print("[Phase 2 / Step 2] Running comprehensive Phase 2 validation on data/processed/...")
+    val_report = run_phase2_validation(cfg)
+    print(
+        f"  -> Validation overall_passed={val_report['overall_passed']} "
+        f"(processed violations={val_report['processed_hard_invariants']['total_violations']})"
+    )
+
+    print("[Phase 2 / Step 3] Running independent cleaning benchmark vs data/synthetic/pristine/...")
+    eval_res = run_evaluate_cleaning(cfg)
+    fid = eval_res["blind_cleaning_fidelity"]
+    print(
+        f"  -> Exact-dup recall={fid['exact_duplicates']['recall']*100:.2f}%, "
+        f"Near-dup P/R={fid['ambiguous_near_duplicates_flagging']['precision']*100:.2f}%/"
+        f"{fid['ambiguous_near_duplicates_flagging']['recall']*100:.2f}%, "
+        f"Orphan refund recall={fid['refund_integrity_and_preservation']['orphan_refund_detection_recall']*100:.2f}%, "
+        f"Valid refund preserved={fid['refund_integrity_and_preservation']['valid_refund_preservation_rate']*100:.2f}%"
+    )
+
+    print("[Phase 2 / Step 4] Rebuilding synchronized English Data Dictionary (v1.0-clean)...")
+    md_path, xlsx_path = run_build_data_dictionary(cfg)
+    print(f"  -> Updated {md_path.name}, {xlsx_path.name}, and docs/cleaning_report.md")
+    print("\nProcessed file sizes (MB):", clean_log["processed_file_sizes_mb"])
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Digital Bank Data Engineering Pipeline")
     parser.add_argument(
@@ -59,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
         type=int,
         choices=[1, 2],
         required=True,
-        help="Pipeline phase: 1 = Raw generation & Handoff 1; 2 = Blind cleaning & evaluation (post-EDA).",
+        help="Pipeline phase: 1 = Raw generation & Handoff 1; 2 = Blind cleaning, validation & evaluation.",
     )
     args = parser.parse_args(argv)
 
@@ -67,12 +106,8 @@ def main(argv: list[str] | None = None) -> int:
         run_phase_1()
         return 0
 
-    print(
-        "Phase 2 (Blind Cleaning, Comprehensive Validation, and Pristine Benchmark Evaluation) "
-        "is intentionally staged AFTER Data Analyst EDA feedback (Handoff 1).",
-        file=sys.stderr,
-    )
-    return 1
+    run_phase_2()
+    return 0
 
 
 if __name__ == "__main__":

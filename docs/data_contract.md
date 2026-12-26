@@ -1,6 +1,6 @@
 # Team Data Contract — Digital Bank Customer Churn & Segmentation
 
-**Schema Version:** `v1.0-raw` (Phase 1 — Handoff 1 for Module 2 EDA)  
+**Schema Version:** `v1.0-clean` (Phase 2 — Handoff 2 / Checkpoint 1 Ready for Modules 2–7)  
 **Owner:** Data Engineer (Git Branch: `de/data-pipeline`)  
 **Aligned With:** `docs/TEAM_CONTRACT.md`, `docs/GIT_WORKFLOW.md`, `models/model_manifest.template.json`  
 **Python Environment:** Python `3.12`, `random_state = 42`
@@ -36,7 +36,7 @@ This Data Contract establishes the exact schemas, grains, keys, allowed values, 
 | `transactions` | Phase 1: `data/synthetic/raw/transactions_raw.parquet` (Phase 2: `data/processed/transactions.parquet`) | 1 row / transaction | `transaction_id` | `customer_id` → `customers`; `related_transaction_id` → `transactions.transaction_id` | **Parquet** | DA, ML |
 | `monthly_app_usage` | Phase 1: `data/synthetic/raw/monthly_app_usage_raw.parquet` (Phase 2: `data/processed/monthly_app_usage.parquet`) | **1 row / customer / eligible month** | `(customer_id, month)` | `customer_id` → `customers` | Parquet | DA, ML |
 | `support_tickets` | Phase 1: `data/synthetic/raw/support_tickets_raw.csv` (Phase 2: `data/processed/support_tickets.parquet`) | 1 row / ticket | `ticket_id` | `customer_id` → `customers` | CSV / Parquet | DA, ML |
-| `bank_churn_clean` *(Phase 2 Only)* | `data/processed/bank_churn_clean.parquet` (+ `.csv`) | 1 row / customer (`10,000` rows) | `customer_id` | 1-to-1 with `customers` | Parquet + CSV | ML-Class, ML-Seg, MLOps (`model_manifest.json`) |
+| `bank_churn_clean` *(Phase 2 Clean View)* | `data/processed/bank_churn_clean.parquet` (+ `.csv`) | 1 row / customer (`10,000` rows × `37` cols) | `customer_id` | 1-to-1 with `customers` | Parquet + CSV | ML-Class, ML-Seg, MLOps (`model_manifest.json`) |
 
 ---
 
@@ -74,7 +74,7 @@ This Data Contract establishes the exact schemas, grains, keys, allowed values, 
    - `transactions.related_transaction_id IS NULL` for all non-refund transaction types.
    - `monthly_app_usage.avg_session_duration_sec IS NULL` when `app_login_count == 0`.
    - `support_tickets.resolution_hours IS NULL` when `resolution_status == 'Open'`.
-7. **Ambiguous Near-Duplicates (Phase 2 Policy):** Exact duplicates (identical `transaction_id` & row values) are removed automatically in Phase 2. Ambiguous near-duplicates are **not** auto-deleted; they are retained in `data/processed/transactions.parquet` with `is_suspected_duplicate = True` and copied to `data/synthetic/quarantine/ambiguous_near_duplicates.parquet`.
+7. **Ambiguous Near-Duplicates (Phase 2 Policy):** Exact duplicates (identical `transaction_id` & row values) are removed automatically in Phase 2. Ambiguous near-duplicates are **not** auto-deleted; they are retained in `data/processed/transactions.parquet` with `is_suspected_duplicate = True` and copied to `data/synthetic/quarantine/ambiguous_near_duplicates.parquet`. In `data/processed/bank_churn_clean.parquet`, customer-level transaction aggregates exclude `is_suspected_duplicate == True` by default (documented for downstream transparency).
 
 ### 5.3 Transaction Sign Conventions & RFM Monetary Definitions
 

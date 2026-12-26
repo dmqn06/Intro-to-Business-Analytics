@@ -1,0 +1,119 @@
+{
+  "schema_version": "v1.0-clean",
+  "evaluated_at_utc": "2026-12-26T10:24:23Z",
+  "before_after_summary": {
+    "customers": {
+      "rows_before": 10000,
+      "rows_after": 10000,
+      "nulls_before": 0,
+      "nulls_after": 0,
+      "zero_balance_preserved": 3617
+    },
+    "customer_metadata": {
+      "rows_before": 10000,
+      "rows_after": 10000,
+      "missing_device_os_before": 32,
+      "missing_device_os_after": 0,
+      "fallback_unknown_device_os_after": 32,
+      "non_canonical_device_os_before": 140,
+      "non_canonical_device_os_after": 0
+    },
+    "transactions": {
+      "rows_before": 495397,
+      "rows_after": 494230,
+      "exact_dup_ids_before": 606,
+      "exact_dup_ids_after": 0,
+      "missing_channel_before": 1238,
+      "missing_channel_after": 0,
+      "fallback_unknown_channel_after": 1070,
+      "non_canonical_channel_before": 7197,
+      "non_canonical_channel_after": 0,
+      "invalid_non_refund_amount_before": 350,
+      "invalid_non_refund_amount_after": 0,
+      "post_cutoff_before": 120,
+      "post_cutoff_after": 0,
+      "suspected_near_duplicates_flagged": 484,
+      "valid_refunds_after": 5629
+    },
+    "monthly_app_usage": {
+      "rows_before": 117955,
+      "rows_after": 117955,
+      "missing_login_before": 816,
+      "missing_login_after": 0,
+      "negative_login_before": 85,
+      "negative_login_after": 0,
+      "structural_null_sessions_before": 30746,
+      "structural_null_sessions_after": 30746
+    },
+    "support_tickets": {
+      "rows_before": 6415,
+      "rows_after": 6388,
+      "missing_category_before": 165,
+      "missing_category_after": 0,
+      "fallback_unspecified_category_after": 165,
+      "negative_hours_before": 35,
+      "negative_hours_after": 0,
+      "structural_null_open_after": 249
+    },
+    "bank_churn_clean_view": {
+      "rows": 10000,
+      "columns": 37
+    }
+  },
+  "blind_cleaning_fidelity": {
+    "exact_duplicates": {
+      "logged_ground_truth": 606,
+      "removed_by_blind_cleaner": 606,
+      "recall": 1.0
+    },
+    "ambiguous_near_duplicates_flagging": {
+      "true_injected": 484,
+      "flagged_by_blind_cleaner": 484,
+      "true_positives": 484,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "auto_deleted": 0
+    },
+    "category_standardization_accuracy": {
+      "transactions_channel": 1.0,
+      "customer_metadata_device_os": 1.0,
+      "support_tickets_issue_category": 1.0
+    },
+    "missing_channel_policy_compliance": {
+      "atm_withdrawal_deterministic_recovery_rate": 1.0,
+      "non_atm_explicit_unknown_rate": 1.0,
+      "modal_imputation_used": false
+    },
+    "app_login_count_imputation_fidelity": {
+      "records_evaluated": 901,
+      "all_valid_non_negative_int64": true,
+      "exact_match_pct": 20.09,
+      "mae_logins": 4.781,
+      "rmse_logins": 7.341
+    },
+    "refund_integrity_and_preservation": {
+      "corrupted_parent_purchases": 30,
+      "expected_dependent_orphan_refunds": 31,
+      "quarantined_orphan_refunds": 31,
+      "orphan_refund_detection_recall": 1.0,
+      "valid_refund_preservation_rate": 1.0
+    },
+    "structural_nulls_and_extremes_preservation": {
+      "app_structural_null_pristine": 30746,
+      "app_structural_null_processed": 30746,
+      "tickets_open_structural_null_pristine": 258,
+      "tickets_open_structural_null_processed": 249,
+      "zero_balance_preserved": 3617,
+      "age_92_max_preserved": 92,
+      "salary_lt_100_preserved": 4
+    }
+  },
+  "quarantine_counts": {
+    "invalid_transactions": 530,
+    "dependent_or_orphan_refunds": 31,
+    "ambiguous_near_duplicates_copied": 484,
+    "invalid_support_tickets": 27
+  }
+}
