@@ -1,0 +1,73 @@
+{
+  "schema_version": "v1.0-clean",
+  "cleaned_at_utc": "2026-12-26T10:24:03Z",
+  "blind_cleaning_verified": true,
+  "elapsed_seconds": 17.5,
+  "tables": {
+    "customers": {
+      "rows_before": 10000,
+      "rows_after": 10000,
+      "rows_dropped": 0,
+      "preserved_zero_balance_rows": 3617,
+      "preserved_age_gt_80_rows": 12,
+      "preserved_salary_lt_100_rows": 4,
+      "note": "Non-destructive audit; legitimate extremes preserved."
+    },
+    "customer_metadata": {
+      "rows_before": 10000,
+      "rows_after": 10000,
+      "device_os_standardized": 140,
+      "device_os_fallback_unknown": 32
+    },
+    "transactions": {
+      "rows_before": 495397,
+      "rows_after": 494230,
+      "exact_duplicates_removed": 606,
+      "channels_standardized": 7197,
+      "missing_channel_atm_inferred": 168,
+      "missing_channel_fallback_unknown": 1070,
+      "invalid_non_refund_amount_quarantined": 350,
+      "invalid_refund_amount_quarantined": 0,
+      "temporal_pre_open_quarantined": 60,
+      "temporal_post_cutoff_quarantined": 120,
+      "total_invalid_transactions_quarantined": 530,
+      "dependent_or_orphan_refunds_quarantined": 31,
+      "ambiguous_near_duplicates_flagged_and_retained": 484,
+      "valid_negative_refunds_preserved": 5629
+    },
+    "monthly_app_usage": {
+      "rows_before": 117955,
+      "rows_after": 117955,
+      "raw_missing_app_login_count": 816,
+      "raw_negative_app_login_count_treated": 85,
+      "raw_negative_failed_login_count_treated": 0,
+      "deterministic_zero_fills": 120,
+      "interpolated_positive_fills": 781,
+      "structural_null_sessions_preserved": 30746
+    },
+    "support_tickets": {
+      "rows_before": 6415,
+      "rows_after": 6388,
+      "issue_category_standardized": 210,
+      "issue_category_fallback_unspecified": 165,
+      "temporal_pre_open_quarantined": 12,
+      "temporal_post_cutoff_quarantined": 15,
+      "negative_resolution_hours_repaired": 35,
+      "structural_null_open_tickets_preserved": 249
+    },
+    "bank_churn_clean": {
+      "rows": 10000,
+      "columns": 37,
+      "near_duplicates_excluded_in_view": true
+    }
+  },
+  "processed_file_sizes_mb": {
+    "bank_churn_clean.csv": 1.7,
+    "bank_churn_clean.parquet": 0.71,
+    "customer_metadata.parquet": 0.11,
+    "customers.parquet": 0.23,
+    "monthly_app_usage.parquet": 0.37,
+    "support_tickets.parquet": 0.1,
+    "transactions.parquet": 9.31
+  }
+}

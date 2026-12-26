@@ -1,27 +1,16 @@
 {
-  "schema_version": "v1.0-raw",
-  "validated_at_utc": "2026-12-14T14:17:40Z",
-  "phase": 1,
+  "schema_version": "v1.0-clean",
+  "validated_at_utc": "2026-12-26T10:24:20Z",
+  "phase": 2,
   "overall_passed": true,
-  "kaggle_base_audit": {
-    "path": "data/raw/Bank Customer Churn Prediction.csv",
-    "sha256": "90f6625c31bdfcb0cde3b94c4f3004e43795e382921d0a5be67c4bd490b38818",
-    "rows": 10000,
-    "columns": 12,
-    "missing_values_total": 0,
-    "duplicate_rows": 0,
-    "negative_balance_count": 0,
-    "zero_balance_count": 3617,
-    "age_min": 18,
-    "age_max": 92,
-    "estimated_salary_below_100_count": 4,
-    "tenure_zero_count": 413,
-    "churn_rate": 0.2037
-  },
-  "pristine_hard_invariants": {
+  "kaggle_raw_sha256_verified": "90f6625c31bdfcb0cde3b94c4f3004e43795e382921d0a5be67c4bd490b38818",
+  "processed_hard_invariants": {
     "passed": true,
     "total_violations": 0,
     "checks": {
+      "pk_customers_unique": {
+        "violations": 0
+      },
       "pk_customer_metadata_unique_1to1": {
         "violations": 0
       },
@@ -43,25 +32,25 @@
       "fk_tickets_customer_id": {
         "violations": 0
       },
-      "account_open_date_matches_tenure": {
-        "violations": 0
-      },
-      "branch_region_matches_country": {
-        "violations": 0
-      },
-      "enum_device_os": {
+      "enum_device_os_with_fallback": {
         "violations": 0
       },
       "enum_transaction_type": {
         "violations": 0
       },
-      "enum_transaction_channel": {
+      "enum_transaction_channel_with_fallback": {
         "violations": 0
       },
-      "enum_issue_category": {
+      "enum_issue_category_with_fallback": {
         "violations": 0
       },
       "enum_resolution_status": {
+        "violations": 0
+      },
+      "transactions_is_suspected_duplicate_bool": {
+        "violations": 0
+      },
+      "account_open_date_matches_tenure": {
         "violations": 0
       },
       "temporal_transactions_bounds": {
@@ -84,128 +73,112 @@
       "transaction_amount_sign_and_null_rules": {
         "violations": 0
       },
-      "refund_referential_temporal_and_cap_integrity": {
+      "refund_zero_orphan_temporal_and_cap_integrity": {
         "violations": 0,
-        "refund_count": 5660
+        "refund_count": 5629
       },
-      "counts_and_structural_nulls": {
+      "counts_int64_and_structural_nulls": {
         "violations": 0
+      },
+      "bank_churn_clean_view_contract": {
+        "violations": 0,
+        "rows": 10000,
+        "columns": 37
       }
     }
   },
-  "raw_layer_checks": {
-    "passed": true,
-    "forbidden_simulation_columns_found": {},
-    "raw_anomaly_smoke_counts": {
-      "transactions_exact_dup_ids": 606,
-      "transactions_missing_channel": 1238,
-      "transactions_non_canonical_channel": 7197,
-      "transactions_invalid_non_refund_amount": 350,
-      "transactions_post_cutoff_timestamps": 120,
-      "app_usage_missing_login_count": 816,
-      "app_usage_negative_login_count": 85,
-      "tickets_missing_issue_category": 165,
-      "tickets_negative_resolution_hours": 35
-    },
-    "file_sizes_mb": {
-      "customer_metadata_raw.csv": 0.4,
-      "transactions_raw.parquet": 9.38,
-      "monthly_app_usage_raw.parquet": 0.38,
-      "support_tickets_raw.csv": 0.37
-    }
-  },
-  "anti_leakage_diagnostics": {
+  "anti_leakage_diagnostics_processed": {
     "note": "Diagnostic output only (no mandatory AUC target thresholds). Synthetic behavior is backward-conditioned on the static Kaggle churn label; Q1 2026 is a hypothetical prediction horizon, not verified future churn ground truth.",
     "feature_level_diagnostics": [
       {
         "feature": "tx_count_12m",
-        "mean_non_churn": 51.062,
-        "mean_churn": 40.273,
+        "mean_non_churn": 51.006,
+        "mean_churn": 40.232,
         "ks_statistic": 0.1611,
-        "ks_pvalue": 3.317e-37,
-        "mutual_info": 0.0191,
-        "depth1_stump_auc": 0.5732
+        "ks_pvalue": 3.324e-37,
+        "mutual_info": 0.0192,
+        "depth1_stump_auc": 0.5751
       },
       {
         "feature": "tx_count_q4",
-        "mean_non_churn": 13.348,
-        "mean_churn": 9.207,
+        "mean_non_churn": 13.331,
+        "mean_churn": 9.195,
         "ks_statistic": 0.1914,
-        "ks_pvalue": 1.775e-52,
-        "mutual_info": 0.0174,
-        "depth1_stump_auc": 0.59
+        "ks_pvalue": 1.801e-52,
+        "mutual_info": 0.0156,
+        "depth1_stump_auc": 0.589
       },
       {
         "feature": "tx_q4_ratio",
         "mean_non_churn": 0.258,
         "mean_churn": 0.223,
-        "ks_statistic": 0.1469,
-        "ks_pvalue": 5.447e-31,
-        "mutual_info": 0.0167,
-        "depth1_stump_auc": 0.5655
+        "ks_statistic": 0.1475,
+        "ks_pvalue": 3.008e-31,
+        "mutual_info": 0.0183,
+        "depth1_stump_auc": 0.5679
       },
       {
         "feature": "recency_days",
-        "mean_non_churn": 18.221,
-        "mean_churn": 27.209,
-        "ks_statistic": 0.1425,
-        "ks_pvalue": 3.534e-29,
-        "mutual_info": 0.008,
-        "depth1_stump_auc": 0.5624
+        "mean_non_churn": 18.297,
+        "mean_churn": 27.228,
+        "ks_statistic": 0.1406,
+        "ks_pvalue": 2e-28,
+        "mutual_info": 0.0074,
+        "depth1_stump_auc": 0.5619
       },
       {
         "feature": "mobile_tx_share",
-        "mean_non_churn": 0.461,
-        "mean_churn": 0.381,
-        "ks_statistic": 0.1492,
-        "ks_pvalue": 5.588e-32,
-        "mutual_info": 0.0157,
-        "depth1_stump_auc": 0.5672
+        "mean_non_churn": 0.46,
+        "mean_churn": 0.379,
+        "ks_statistic": 0.1501,
+        "ks_pvalue": 2.438e-32,
+        "mutual_info": 0.0165,
+        "depth1_stump_auc": 0.5696
       },
       {
         "feature": "gross_purchase_amount",
-        "mean_non_churn": 1281.35,
-        "mean_churn": 947.376,
-        "ks_statistic": 0.1541,
-        "ks_pvalue": 4.648e-34,
-        "mutual_info": 0.0198,
-        "depth1_stump_auc": 0.5716
+        "mean_non_churn": 1279.616,
+        "mean_churn": 945.871,
+        "ks_statistic": 0.1545,
+        "ks_pvalue": 2.929e-34,
+        "mutual_info": 0.0186,
+        "depth1_stump_auc": 0.5726
       },
       {
         "feature": "total_refund_amount",
-        "mean_non_churn": -35.921,
-        "mean_churn": -27.268,
-        "ks_statistic": 0.0905,
-        "ks_pvalue": 5.101e-12,
-        "mutual_info": 0.0055,
-        "depth1_stump_auc": 0.5404
+        "mean_non_churn": -35.721,
+        "mean_churn": -27.238,
+        "ks_statistic": 0.0893,
+        "ks_pvalue": 1.071e-11,
+        "mutual_info": 0.0056,
+        "depth1_stump_auc": 0.5399
       },
       {
         "feature": "net_spending",
-        "mean_non_churn": 1245.429,
-        "mean_churn": 920.109,
-        "ks_statistic": 0.1537,
-        "ks_pvalue": 6.876e-34,
-        "mutual_info": 0.0117,
-        "depth1_stump_auc": 0.5722
+        "mean_non_churn": 1243.895,
+        "mean_churn": 918.633,
+        "ks_statistic": 0.1543,
+        "ks_pvalue": 3.735e-34,
+        "mutual_info": 0.011,
+        "depth1_stump_auc": 0.5714
       },
       {
         "feature": "total_deposit_inflow",
-        "mean_non_churn": 2606.06,
-        "mean_churn": 2475.3,
-        "ks_statistic": 0.0194,
-        "ks_pvalue": 0.5689,
-        "mutual_info": 0.0022,
-        "depth1_stump_auc": 0.4968
+        "mean_non_churn": 2603.336,
+        "mean_churn": 2473.635,
+        "ks_statistic": 0.0191,
+        "ks_pvalue": 0.5856,
+        "mutual_info": 0.0023,
+        "depth1_stump_auc": 0.4992
       },
       {
         "feature": "app_logins_12m",
-        "mean_non_churn": 88.7,
-        "mean_churn": 65.332,
-        "ks_statistic": 0.1692,
-        "ks_pvalue": 4.966e-41,
-        "mutual_info": 0.0051,
-        "depth1_stump_auc": 0.58
+        "mean_non_churn": 88.642,
+        "mean_churn": 65.227,
+        "ks_statistic": 0.171,
+        "ks_pvalue": 6.378e-42,
+        "mutual_info": 0.0106,
+        "depth1_stump_auc": 0.5799
       },
       {
         "feature": "app_logins_q4",
@@ -220,10 +193,10 @@
         "feature": "login_q4_ratio",
         "mean_non_churn": 0.216,
         "mean_churn": 0.183,
-        "ks_statistic": 0.1594,
-        "ks_pvalue": 1.97e-36,
-        "mutual_info": 0.0208,
-        "depth1_stump_auc": 0.5754
+        "ks_statistic": 0.1584,
+        "ks_pvalue": 5.349e-36,
+        "mutual_info": 0.0183,
+        "depth1_stump_auc": 0.576
       },
       {
         "feature": "failed_logins_12m",
@@ -236,11 +209,11 @@
       },
       {
         "feature": "ticket_count_12m",
-        "mean_non_churn": 0.622,
-        "mean_churn": 0.719,
-        "ks_statistic": 0.0488,
-        "ks_pvalue": 0.000849,
-        "mutual_info": 0.0078,
+        "mean_non_churn": 0.619,
+        "mean_churn": 0.714,
+        "ks_statistic": 0.0474,
+        "ks_pvalue": 0.001332,
+        "mutual_info": 0.0075,
         "depth1_stump_auc": 0.5146
       }
     ],
@@ -269,14 +242,14 @@
           2026
         ],
         "logistic_regression": {
-          "roc_auc_mean": 0.6605,
+          "roc_auc_mean": 0.6601,
           "roc_auc_std": 0.0004,
-          "f1_mean": 0.0148
+          "f1_mean": 0.0135
         },
         "decision_tree_depth4": {
-          "roc_auc_mean": 0.6347,
-          "roc_auc_std": 0.0023,
-          "f1_mean": 0.0064
+          "roc_auc_mean": 0.6341,
+          "roc_auc_std": 0.0031,
+          "f1_mean": 0.0121
         }
       },
       "combined": {
@@ -286,9 +259,9 @@
           2026
         ],
         "logistic_regression": {
-          "roc_auc_mean": 0.7789,
+          "roc_auc_mean": 0.7788,
           "roc_auc_std": 0.0004,
-          "f1_mean": 0.3538
+          "f1_mean": 0.3542
         },
         "decision_tree_depth4": {
           "roc_auc_mean": 0.8188,

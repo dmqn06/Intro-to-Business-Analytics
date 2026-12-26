@@ -1,4 +1,4 @@
-schema_version: "v1.0-raw"
+schema_version: "v1.0-clean"
 random_seed: 42
 diagnostic_seeds: [42, 123, 2026]
 
