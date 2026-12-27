@@ -20,3 +20,8 @@ ipykernel>=6.29
 scipy==1.18.1
 openpyxl==3.1.5
 pyyaml==6.0.4
+
+# [MLE-Class — ml/churn-classification]
+imbalanced-learn==0.14.2
+xgboost==3.0.5
+lightgbm==4.6.0
