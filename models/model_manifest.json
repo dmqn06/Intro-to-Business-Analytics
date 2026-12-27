@@ -1,6 +1,6 @@
 {
   "model_version": "1.0.0",
-  "stage": "segmentation",
+  "stage": "ready_for_mlops",
   "python_version": "3.12",
   "integration_mode": "independent",
   "artifacts": {
@@ -13,12 +13,12 @@
     {
       "name": "credit_score",
       "label": "Credit Score",
-      "dtype": "int",
       "role": "base",
       "required": true,
+      "dtype": "int",
       "min": 350,
       "max": 850,
-      "default": 650,
+      "default": 652,
       "used_by": [
         "churn"
       ]
@@ -26,9 +26,9 @@
     {
       "name": "country",
       "label": "Country",
-      "dtype": "category",
       "role": "base",
       "required": true,
+      "dtype": "category",
       "choices": [
         "France",
         "Germany",
@@ -42,14 +42,14 @@
     {
       "name": "gender",
       "label": "Gender",
-      "dtype": "category",
       "role": "base",
       "required": true,
+      "dtype": "category",
       "choices": [
         "Female",
         "Male"
       ],
-      "default": "Female",
+      "default": "Male",
       "used_by": [
         "churn"
       ]
@@ -57,12 +57,12 @@
     {
       "name": "age",
       "label": "Age",
-      "dtype": "int",
       "role": "base",
       "required": true,
+      "dtype": "int",
       "min": 18,
-      "max": 92,
-      "default": 38,
+      "max": 100,
+      "default": 37,
       "used_by": [
         "churn"
       ]
@@ -70,9 +70,9 @@
     {
       "name": "tenure",
       "label": "Tenure (Years)",
-      "dtype": "int",
       "role": "base",
       "required": true,
+      "dtype": "int",
       "min": 0,
       "max": 10,
       "default": 5,
@@ -83,12 +83,12 @@
     {
       "name": "balance",
       "label": "Account Balance",
-      "dtype": "float",
       "role": "base",
       "required": true,
+      "dtype": "float",
       "min": 0.0,
-      "max": 250898.09,
-      "default": 75000.0,
+      "max": 300000.0,
+      "default": 97198.54,
       "used_by": [
         "churn"
       ]
@@ -96,9 +96,9 @@
     {
       "name": "products_number",
       "label": "Number of Products",
-      "dtype": "int",
       "role": "base",
       "required": true,
+      "dtype": "int",
       "min": 1,
       "max": 4,
       "default": 1,
@@ -109,9 +109,9 @@
     {
       "name": "credit_card",
       "label": "Has Credit Card",
-      "dtype": "int",
       "role": "base",
       "required": true,
+      "dtype": "int",
       "choices": [
         0,
         1
@@ -124,9 +124,9 @@
     {
       "name": "active_member",
       "label": "Active Member",
-      "dtype": "int",
       "role": "base",
       "required": true,
+      "dtype": "int",
       "choices": [
         0,
         1
@@ -139,27 +139,359 @@
     {
       "name": "estimated_salary",
       "label": "Estimated Salary",
-      "dtype": "float",
       "role": "base",
       "required": true,
-      "min": 11.58,
-      "max": 199992.48,
-      "default": 100000.0,
+      "dtype": "float",
+      "min": 0.0,
+      "max": 300000.0,
+      "default": 100193.91,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "branch_region",
+      "label": "Branch Region",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "category",
+      "choices": [
+        "Andalusia",
+        "Auvergne-Rhone-Alpes",
+        "Baden-Wuerttemberg",
+        "Basque Country",
+        "Bavaria",
+        "Berlin",
+        "Catalonia",
+        "Hesse",
+        "Ile-de-France",
+        "Madrid",
+        "North Rhine-Westphalia",
+        "Nouvelle-Aquitaine",
+        "Occitanie",
+        "Provence-Alpes-Cote d'Azur",
+        "Valencia"
+      ],
+      "default": "Ile-de-France",
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "device_os",
+      "label": "Device OS",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "category",
+      "choices": [
+        "Android",
+        "Unknown",
+        "Web Only",
+        "iOS"
+      ],
+      "default": "Android",
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "eligible_months_2025",
+      "label": "Eligible Months (2025)",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "int",
+      "min": 1,
+      "max": 12,
+      "default": 12,
       "used_by": [
         "churn"
       ]
     },
     {
       "name": "recency_days",
-      "label": "Recency Days",
-      "dtype": "float",
+      "label": "Recency (Days Since Last Tx)",
       "role": "synthetic",
       "required": true,
+      "dtype": "float",
       "min": 0.0,
       "max": 365.0,
       "default": 7.36,
       "used_by": [
+        "churn",
         "segmentation"
+      ]
+    },
+    {
+      "name": "tx_count_12m",
+      "label": "Transactions (12M)",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "int",
+      "min": 0,
+      "max": 500,
+      "default": 40,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "tx_count_q4",
+      "label": "Transactions (Q4)",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "int",
+      "min": 0,
+      "max": 200,
+      "default": 10,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "tx_count_q1q3",
+      "label": "Transactions (Q1-Q3)",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "int",
+      "min": 0,
+      "max": 400,
+      "default": 30,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "tx_monthly_avg",
+      "label": "Monthly Avg Transactions",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "float",
+      "min": 0.0,
+      "max": 100.0,
+      "default": 3.33,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "gross_purchase_amount",
+      "label": "Gross Purchase Amount (EUR)",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "float",
+      "min": 0.0,
+      "max": 50000.0,
+      "default": 844.93,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "total_refund_amount",
+      "label": "Total Refund Amount (EUR)",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "float",
+      "min": -50000.0,
+      "max": 0.0,
+      "default": 0.0,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "net_spending",
+      "label": "Net Spending (EUR)",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "float",
+      "min": 0.0,
+      "max": 50000.0,
+      "default": 844.93,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "refund_count_12m",
+      "label": "Refund Count (12M)",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "int",
+      "min": 0,
+      "max": 50,
+      "default": 0,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "total_deposit_inflow",
+      "label": "Total Deposit Inflow (EUR)",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "float",
+      "min": 0.0,
+      "max": 100000.0,
+      "default": 1261.31,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "mobile_app_tx_share",
+      "label": "Mobile App Tx Share",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.52,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "internet_banking_tx_share",
+      "label": "Internet Banking Tx Share",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.26,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "atm_tx_share",
+      "label": "ATM Tx Share",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.13,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "branch_tx_share",
+      "label": "Branch Tx Share",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.09,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "app_logins_12m",
+      "label": "App Logins (12M)",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "int",
+      "min": 0,
+      "max": 2400,
+      "default": 64,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "app_logins_q4",
+      "label": "App Logins (Q4)",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "int",
+      "min": 0,
+      "max": 600,
+      "default": 15,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "app_logins_monthly_avg",
+      "label": "Monthly Avg App Logins",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "float",
+      "min": 0.0,
+      "max": 200.0,
+      "default": 5.33,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "failed_logins_12m",
+      "label": "Failed App Logins (12M)",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "int",
+      "min": 0,
+      "max": 360,
+      "default": 2,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "avg_session_duration_sec_mean",
+      "label": "Avg Session Duration (sec)",
+      "role": "synthetic",
+      "required": false,
+      "dtype": "float",
+      "min": 15.0,
+      "max": 3600.0,
+      "default": 190.3,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "ticket_count_12m",
+      "label": "Support Tickets (12M)",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "int",
+      "min": 0,
+      "max": 50,
+      "default": 0,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "open_or_escalated_tickets_12m",
+      "label": "Open/Escalated Tickets (12M)",
+      "role": "synthetic",
+      "required": true,
+      "dtype": "int",
+      "min": 0,
+      "max": 50,
+      "default": 0,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "avg_resolution_hours",
+      "label": "Avg Ticket Resolution Hours",
+      "role": "synthetic",
+      "required": false,
+      "dtype": "float",
+      "min": 0.5,
+      "max": 720.0,
+      "default": null,
+      "used_by": [
+        "churn"
       ]
     },
     {
@@ -226,11 +558,11 @@
   ],
   "churn_config": {
     "target_column": "churn",
-    "decision_threshold": 0.5,
+    "decision_threshold": 0.28,
     "risk_tiers": [
       {
         "name": "Low",
-        "max_prob": 0.35
+        "max_prob": 0.28
       },
       {
         "name": "Medium",
@@ -242,10 +574,10 @@
       }
     ],
     "baseline_metrics": {
-      "roc_auc": null,
-      "precision": null,
-      "recall": null,
-      "f1": null
+      "roc_auc": 0.8728,
+      "precision": 0.6,
+      "recall": 0.6781,
+      "f1": 0.6367
     }
   },
   "segments": {
