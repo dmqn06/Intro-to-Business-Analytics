@@ -1,6 +1,8 @@
 # Web Workbench User Guide (Non-Technical Edition)
 
-Welcome to the **Digital Bank — Retention Workbench**. This guide explains how to read every screen and chart in plain English — no data science, machine learning, or coding background required.
+Welcome to the **Digital Bank — Retention Workbench** (**Live App:** https://intro-to-business-analytics.streamlit.app/). This guide explains how to read every screen and chart in plain English — no data science, machine learning, or coding background required.
+
+> **First-load tip:** Because the API runs on Render's free tier, it sleeps after 15 minutes of inactivity. If you are the first visitor after an idle window, allow **~45–60 seconds** for the backend to wake up (or click **Refresh Live Data** in the left sidebar once it loads).
 
 ---
 

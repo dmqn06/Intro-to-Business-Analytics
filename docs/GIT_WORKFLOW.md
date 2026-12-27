@@ -92,7 +92,7 @@ Khi hoàn thành mốc checkpoint, mở **Pull Request (PR)** trên GitHub từ 
      1. `ml/customer-segmentation` tạo `models/model_manifest.json` (từ template), điền phần `segments` + `sample_customers.csv` + `segmentation_pipeline.joblib` và **merge trước** vào `main`.
      2. `ml/churn-classification` chạy `git fetch origin` và `git merge origin/main` để lấy `models/model_manifest.json` + `requirements.txt` mới nhất (và `segment_id` nếu chọn `"segment_as_feature"`), sau đó điền thêm phần `churn_config` + `churn_pipeline.joblib` + `reference_data.parquet` rồi mở PR **merge sau** vào `main`.
 3. **Checkpoint 3 — Modules 6–7 (MLOps Deployment & Monitoring):**
-   - `mlops/deploy-monitoring` kéo toàn bộ `main` mới nhất về và triển khai FastAPI + Docker (Hugging Face Spaces), Streamlit (Streamlit Community Cloud) và Evidently Monitoring.
+   - `mlops/deploy-monitoring` kéo toàn bộ `main` mới nhất về và triển khai FastAPI + Docker (Render.com), Streamlit (Streamlit Community Cloud) và Evidently Monitoring.
 
 ---
 

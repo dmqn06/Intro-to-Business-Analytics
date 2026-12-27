@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Create non-root user UID 1000 (required by Hugging Face Spaces Docker SDK)
+# Create non-root user UID 1000 (container security best practice)
 RUN useradd -m -u 1000 user
 WORKDIR /app
 

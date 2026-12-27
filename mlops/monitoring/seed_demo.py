@@ -3,7 +3,7 @@
 Pre-generates 3 progressive monitoring runs tagged `source="demo_seed"` along with
 their interactive Evidently 0.7.x HTML reports against the real held-out reference
 dataset (`models/reference_data.parquet`, 35 canonical features) so the Monitoring
-Dashboard opens populated immediately after a Hugging Face Space cold restart:
+Dashboard opens populated immediately after a Render / container cold restart:
   1. `2026-01 (Month 1 — Baseline)`       -> OK
   2. `2026-02 (Month 2 — Moderate Drift)` -> WARNING
   3. `2026-03 (Month 3 — Severe Shift)`   -> RETRAIN_REQUIRED
