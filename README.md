@@ -10,10 +10,12 @@ An end-to-end **Business Analytics** product mirroring the full industry analyti
 
 | Deliverable | Platform | Live URL |
 | :--- | :--- | :--- |
-| **FastAPI Inference & Monitoring API (Swagger UI)** | Render.com (Docker Free Tier, 512 MB RAM) | *(Insert after deployment: `https://<render-service>.onrender.com/docs`)* |
-| **Bank-Staff Lookup & Monitoring Workbench** | Streamlit Community Cloud | *(Insert after deployment: `https://<app-name>.streamlit.app`)* |
-| **Latest Evidently HTML Drift Report** | Render.com API | *(Insert after deployment: `https://<render-service>.onrender.com/monitoring/report/latest`)* |
+| **FastAPI Inference & Monitoring API (Swagger UI)** | Render.com (Docker Free Tier, 512 MB RAM) | https://digital-bank-churn-api.onrender.com/docs *(Health: [`/health`](https://digital-bank-churn-api.onrender.com/health))* |
+| **Bank-Staff Lookup & Monitoring Workbench** | Streamlit Community Cloud | https://intro-to-business-analytics.streamlit.app/ |
+| **Latest Evidently HTML Drift Report** | Render.com API | https://digital-bank-churn-api.onrender.com/monitoring/report/latest |
 
+> **First-load note (Render Free Tier Cold Start):** The backend API spins down after 15 minutes of inactivity. If you are the first visitor after an idle period, please allow **~45–60 seconds** for the API container to wake up (or open [`/health`](https://digital-bank-churn-api.onrender.com/health) first, then click **Refresh Live Data** in the Streamlit sidebar).
+>
 > **New to the dashboard (non-technical guide)?** Read the 2-minute plain-English walkthrough in [docs/WEB_USER_GUIDE.md](docs/WEB_USER_GUIDE.md) — covers how to read every tab, KPI, risk gauge, persona card, and drift alert without any ML jargon.
 
 ---
@@ -125,7 +127,7 @@ streamlit run mlops/ui/app.py
 ### Option C — Deploy Live to Render.com (Docker Free Tier) + Streamlit Community Cloud
 1. Merge `mlops/deploy-monitoring` into `main` on GitHub.
 2. On [Render Dashboard](https://dashboard.render.com), choose **New + → Blueprint** and connect this repository (auto-reads [render.yaml](render.yaml) + `mlops/deploy/Dockerfile`).
-3. Deploy `mlops/ui/app.py` on [Streamlit Community Cloud](https://share.streamlit.io) with `API_URL = "https://<render-service>.onrender.com"` in Secrets.
+3. Deploy `mlops/ui/app.py` on [Streamlit Community Cloud](https://share.streamlit.io) with `API_URL = "https://digital-bank-churn-api.onrender.com"` in Secrets.
 
 ---
 
