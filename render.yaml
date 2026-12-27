@@ -1,0 +1,16 @@
+# Render.com Infrastructure-as-Code Blueprint (Free Tier — Docker Web Service)
+# Deploy directly from GitHub: Render Dashboard -> New + -> Blueprint -> select this repo
+services:
+  - type: web
+    name: digital-bank-churn-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./mlops/deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PORT
+        value: "7860"

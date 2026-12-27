@@ -1,0 +1,13 @@
+# Lightweight Streamlit UI Dockerfile for local docker-compose full-stack testing
+FROM python:3.12-slim
+
+WORKDIR /app
+COPY mlops/ui/requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
+
+COPY .streamlit/ /app/.streamlit/
+COPY mlops/ui/ /app/mlops/ui/
+
+EXPOSE 8501
+
+CMD ["streamlit", "run", "mlops/ui/app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]

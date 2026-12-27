@@ -1,0 +1,6 @@
+# Lightweight Streamlit Community Cloud requirements (NO heavy ML or Evidently libs)
+# streamlit>=1.40 required for icon= on st.button, st.download_button, and st.form_submit_button
+streamlit>=1.40,<2.0
+requests>=2.32,<3.0
+pandas>=2.2,<3.0
+plotly>=5.22,<7.0

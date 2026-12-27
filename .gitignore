@@ -46,3 +46,7 @@ docs/superpowers/
 # (Phase 2 blind-cleaning benchmark only; reproducible via MASTER_SEED=42)
 data/synthetic/pristine/
 data/synthetic/logs/corruption_log.csv
+
+# [MLOps] Local personal deployment notes & staging bundle (not pushed to GitHub)
+mlops/deploy/MLOPS_HANDS_ON_GUIDE.md
+mlops/deploy/hf_space_bundle/

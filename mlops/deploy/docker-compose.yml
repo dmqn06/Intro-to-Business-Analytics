@@ -1,0 +1,29 @@
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: mlops/deploy/Dockerfile
+    container_name: bank-churn-api
+    ports:
+      - "7860:7860"
+    environment:
+      - MODELS_DIR=/app/models
+      - RUNTIME_DATA_DIR=/app/runtime_data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7860/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  ui:
+    build:
+      context: ../..
+      dockerfile: mlops/deploy/Dockerfile.ui
+    container_name: bank-churn-ui
+    ports:
+      - "8501:8501"
+    environment:
+      - API_URL=http://api:7860
+    depends_on:
+      api:
+        condition: service_healthy

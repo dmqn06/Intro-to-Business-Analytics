@@ -1,0 +1,21 @@
+# Exclude local virtualenvs, git metadata, raw/training data, notebooks & caches from Docker build context
+.git/
+.gitignore
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+data/
+notebooks/
+reports/
+docs/
+runtime_data/
+archive.zip
+*.pdf
+mlops/deploy/hf_space_bundle/
