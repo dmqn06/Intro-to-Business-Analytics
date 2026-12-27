@@ -1,0 +1,275 @@
+{
+  "model_version": "1.0.0",
+  "stage": "segmentation",
+  "python_version": "3.12",
+  "integration_mode": "independent",
+  "artifacts": {
+    "churn_model_path": "churn_pipeline.joblib",
+    "segmentation_model_path": "segmentation_pipeline.joblib",
+    "reference_data_path": "reference_data.parquet",
+    "sample_customers_path": "sample_customers.csv"
+  },
+  "features": [
+    {
+      "name": "credit_score",
+      "label": "Credit Score",
+      "dtype": "int",
+      "role": "base",
+      "required": true,
+      "min": 350,
+      "max": 850,
+      "default": 650,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "country",
+      "label": "Country",
+      "dtype": "category",
+      "role": "base",
+      "required": true,
+      "choices": [
+        "France",
+        "Germany",
+        "Spain"
+      ],
+      "default": "France",
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "gender",
+      "label": "Gender",
+      "dtype": "category",
+      "role": "base",
+      "required": true,
+      "choices": [
+        "Female",
+        "Male"
+      ],
+      "default": "Female",
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "age",
+      "label": "Age",
+      "dtype": "int",
+      "role": "base",
+      "required": true,
+      "min": 18,
+      "max": 92,
+      "default": 38,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "tenure",
+      "label": "Tenure (Years)",
+      "dtype": "int",
+      "role": "base",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "default": 5,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "balance",
+      "label": "Account Balance",
+      "dtype": "float",
+      "role": "base",
+      "required": true,
+      "min": 0.0,
+      "max": 250898.09,
+      "default": 75000.0,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "products_number",
+      "label": "Number of Products",
+      "dtype": "int",
+      "role": "base",
+      "required": true,
+      "min": 1,
+      "max": 4,
+      "default": 1,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "credit_card",
+      "label": "Has Credit Card",
+      "dtype": "int",
+      "role": "base",
+      "required": true,
+      "choices": [
+        0,
+        1
+      ],
+      "default": 1,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "active_member",
+      "label": "Active Member",
+      "dtype": "int",
+      "role": "base",
+      "required": true,
+      "choices": [
+        0,
+        1
+      ],
+      "default": 1,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "estimated_salary",
+      "label": "Estimated Salary",
+      "dtype": "float",
+      "role": "base",
+      "required": true,
+      "min": 11.58,
+      "max": 199992.48,
+      "default": 100000.0,
+      "used_by": [
+        "churn"
+      ]
+    },
+    {
+      "name": "recency_days",
+      "label": "Recency Days",
+      "dtype": "float",
+      "role": "synthetic",
+      "required": true,
+      "min": 0.0,
+      "max": 365.0,
+      "default": 7.36,
+      "used_by": [
+        "segmentation"
+      ]
+    },
+    {
+      "name": "monthly_transactions",
+      "label": "Monthly Transactions",
+      "dtype": "float",
+      "role": "synthetic",
+      "required": true,
+      "min": 0.0,
+      "default": 3.4166666666666665,
+      "used_by": [
+        "segmentation"
+      ]
+    },
+    {
+      "name": "monthly_net_spending",
+      "label": "Monthly Net Spending",
+      "dtype": "float",
+      "role": "synthetic",
+      "required": true,
+      "min": 0.0,
+      "default": 69.76291666666667,
+      "used_by": [
+        "segmentation"
+      ]
+    },
+    {
+      "name": "monthly_app_logins",
+      "label": "Monthly App Logins",
+      "dtype": "float",
+      "role": "synthetic",
+      "required": true,
+      "min": 0.0,
+      "max": 200.0,
+      "default": 5.416666666666667,
+      "used_by": [
+        "segmentation"
+      ]
+    },
+    {
+      "name": "digital_share",
+      "label": "Digital Share",
+      "dtype": "float",
+      "role": "synthetic",
+      "required": true,
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.75,
+      "used_by": [
+        "segmentation"
+      ]
+    },
+    {
+      "name": "transaction_trend",
+      "label": "Transaction Trend",
+      "dtype": "float",
+      "role": "synthetic",
+      "required": true,
+      "default": -0.11111111111111072,
+      "used_by": [
+        "segmentation"
+      ]
+    }
+  ],
+  "churn_config": {
+    "target_column": "churn",
+    "decision_threshold": 0.5,
+    "risk_tiers": [
+      {
+        "name": "Low",
+        "max_prob": 0.35
+      },
+      {
+        "name": "Medium",
+        "max_prob": 0.65
+      },
+      {
+        "name": "High",
+        "max_prob": 1.0
+      }
+    ],
+    "baseline_metrics": {
+      "roc_auc": null,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    }
+  },
+  "segments": {
+    "0": {
+      "persona_name": "Occasional digital customers",
+      "description": "Median 25.44 days since activity and 81% digital share, with declining monthly frequency in Q4.",
+      "recommended_action": "Test an online check-in about payment friction and offer help resuming recurring payments."
+    },
+    "1": {
+      "persona_name": "Frequent digital customers",
+      "description": "Median 5.58 transactions and 11.42 app logins per month, with EUR 136 in monthly net spending.",
+      "recommended_action": "Offer optional payment alerts and shortcuts for repeat transfers. Avoid blanket incentives."
+    },
+    "2": {
+      "persona_name": "Low-app customers",
+      "description": "Median zero monthly app logins and 42.5% digital share despite recent transactions.",
+      "recommended_action": "Confirm preferred contact channel and offer assisted service or optional app onboarding."
+    }
+  },
+  "monitoring_thresholds": {
+    "min_samples": 30,
+    "data_drift_share_warning": 0.25,
+    "data_drift_share_retrain": 0.4,
+    "roc_auc_drop_retrain": 0.05,
+    "f1_drop_retrain": 0.07
+  }
+}
